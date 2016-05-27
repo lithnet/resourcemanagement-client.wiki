@@ -1,4 +1,3 @@
-# Getting started
 The Lithnet Resource Management Client is designed to be easy to use and get started
 - Create a new project in Visual Studio
 - Ensure Microsoft.ResourceManagement.dll is registered in the GAC (you can find this on your FIM service server)

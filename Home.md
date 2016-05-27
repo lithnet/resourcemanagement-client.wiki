@@ -1,1 +1,3 @@
-Welcome to the resourcemanagement-client wiki!
+- [[Getting started|Getting-started]]
+- [[Configuration file reference|Configuration-file-reference]]
+- [API reference](http://documentation.lithiumblue.com/lithnet/rmc)

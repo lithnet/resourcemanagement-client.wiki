@@ -1,3 +1,3 @@
 - [[Getting started|Getting-started]]
 - [[Configuration file reference|Configuration-file-reference]]
-- [API reference](http://documentation.lithiumblue.com/lithnet/rmc)
+- [API reference](https://lithnet.github.io/documentation/rmc)

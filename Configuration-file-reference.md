@@ -22,7 +22,7 @@ This attribute defines the host name and port of your FIM Service instance
 ###### servicePrincipalName
 Optional. By default, the resource management client constructs an SPN based on the hostname you provided. To override this with another value, specify it here. 
 ###### forceKerberos
-Optional. Windows authentication will try Kerberos first, and fall back to NTLM if Kerberos fails. Setting this to {{true}} will disable fallback to NTLM
+Optional. Windows authentication will try Kerberos first, and fall back to NTLM if Kerberos fails. Setting this to `true` will disable fallback to NTLM
 ###### username
 Optional. If you want to connect to the FIM Service using credentials other than those of the currently logged on user, then provide those credentials here. Otherwise leave his attribute blank. You can also set credentials directly in code, to allow prompting a user for a username and password. 
 ###### password

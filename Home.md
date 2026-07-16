@@ -1,4 +1,5 @@
 - [[Getting started|Getting-started]]
 - [[Connection guide (.NET support)|Connection-guide]]
+- [[Proxy installation guide|Proxy-installation-guide]]
 - [[Configuration file reference|Configuration-file-reference]]
 - [API reference](https://lithnet.github.io/documentation/rmc)

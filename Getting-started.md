@@ -1,65 +1,79 @@
-The Lithnet Resource Management Client is designed to be easy to use and get started
-- Create a new project in Visual Studio
-- Ensure Microsoft.ResourceManagement.dll is registered in the GAC (you can find this on your FIM service server)
-- Install the [nuget package](https://www.nuget.org/packages/Lithnet.ResourceManagement.Client/) from the Package Manager Console in Visual Studio
-- Update the app.config or web.config file to point to your FIM service server
-```xml
-<lithnetResourceManagementClient resourceManagementServiceBaseAddress="http://fimsvc-sspr:5725" />
+The Lithnet Resource Management Client is a .NET library for working with the FIM/MIM service. It gives you a strongly typed API over the service's web service endpoints, with none of the WCF binding configuration to manage. Version 2 runs on .NET Framework and modern .NET, on Windows, Linux, and macOS.
+
+## Install the package
+
+Add the [Lithnet.ResourceManagement.Client](https://www.nuget.org/packages/Lithnet.ResourceManagement.Client/) NuGet package to your project:
+
 ```
-Now you can start coding. This simple app demonstrates the basic get, search, update, and create operations.
-```c#
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+dotnet add package Lithnet.ResourceManagement.Client
+```
+
+That is all the setup there is. The library does not use `Microsoft.ResourceManagement.dll` -- nothing needs to be copied from the MIM server or registered in the GAC.
+
+## Create a client
+
+Connection settings are provided in code through `ResourceManagementClientOptions`. With no options, the client connects to the MIM service on the local machine as the current user.
+
+```csharp
 using Lithnet.ResourceManagement.Client;
 
-namespace ConsoleApplication1
+var client = new ResourceManagementClient(new ResourceManagementClientOptions
 {
-    class Program
-    {
-        static void Main(string[] args)
-        {
-            // Create an instance of the resource management client
-            ResourceManagementClient client = new ResourceManagementClient();
-            // Get the resource with the account name 'testuser'
-            ResourceObject resource = client.GetResourceByKey("Person", "AccountName", "testuser");
-            // Write the object to the console
-            Console.WriteLine(resource.ToString());
+    BaseUri = "http://mim-service:5725"
+});
+```
 
-            // Get a single attribute
-            Console.WriteLine(resource.Attributes["AccountName"].StringValue);
+To connect with credentials other than the current user's, set `Username` and `Password` on the options. In applications that use dependency injection, the constructor also accepts `IOptions<ResourceManagementClientOptions>`, so the options can be bound from your configuration system and the client registered in the container.
 
-            // Change an attribute
-            resource.Attributes["AccountName"].SetValue("NewUsername");
+The library works out how to reach the service automatically, based on your platform and runtime. See the [connection guide](https://github.com/lithnet/resourcemanagement-client/wiki/Connection-guide) for the connection modes, platform support, and the full options reference.
 
-            // Save the resource to the fim service
-            resource.Save();
+## Basic operations
 
-           // Create a new object
-            ResourceObject newResource = client.CreateResource("Person");
-            newResource.Attributes["AccountName"].SetValue("MyNewAccount");
-            newResource.Attributes["Domain"].SetValue("FIM-DEV1");
+```csharp
+// Get a resource by a key attribute
+IResourceObject resource = client.GetResourceByKey("Person", "AccountName", "testuser");
 
-            // Save the new object to the fim service
-            newResource.Save();
+// Read attribute values
+Console.WriteLine(resource.DisplayName);
+Console.WriteLine(resource.Attributes["AccountName"].StringValue);
 
-            // Search for the newly created object by anchor
-            ResourceObject foundObject = client.GetResourceByKey("Person", "AccountName", "MyNewAccount");
-           
-            // Delete the object
-            client.DeleteResource(foundObject);
+// Modify and save
+resource.Attributes["JobTitle"].SetValue("Identity architect");
+resource.Save();
 
-            // Print the values of the object
-            Console.WriteLine(foundObject.ToString());
+// Create a new resource
+IResourceObject newResource = client.CreateResource("Person");
+newResource.Attributes["AccountName"].SetValue("jsmith");
+newResource.Attributes["Domain"].SetValue("CORP");
+newResource.Save();
 
-            // Search for all Sets
-            foreach (ResourceObject result in client.GetResources("/Set"))
-            {
-                Console.WriteLine(result.ToString());
-            }
-        }
-    }
+// Delete a resource
+client.DeleteResource(newResource);
+```
+
+Every operation has an async counterpart (`GetResourceByKeyAsync`, `SaveAsync`, `DeleteResourceAsync`, and so on).
+
+## Searching
+
+Searches use the same XPath dialect as the MIM portal and service. Results are enumerated lazily, and you can restrict the attributes returned to keep large queries fast.
+
+```csharp
+foreach (IResourceObject result in client.GetResources("/Set", new[] { "DisplayName" }))
+{
+    Console.WriteLine(result.DisplayName);
 }
 ```
+
+## Upgrading from version 1
+
+Version 2 is a substantial modernization, and two setup steps from version 1 no longer exist:
+
+* `Microsoft.ResourceManagement.dll` is not used, so there is nothing to obtain from the MIM server or register in the GAC.
+* Connection settings are supplied in code through `ResourceManagementClientOptions` (or bound via `IOptions<T>`), rather than through an app.config section.
+
+## Next steps
+
+* The [connection guide](https://github.com/lithnet/resourcemanagement-client/wiki/Connection-guide) covers connection modes, cross-platform support, authentication, and troubleshooting.
+* The [proxy installation guide](https://github.com/lithnet/resourcemanagement-client/wiki/Proxy-installation-guide) covers the proxy MSI used for remote proxy connections and application-control-locked environments.
+* The [API documentation](https://lithnet.github.io/documentation/rmc) has the full reference.
+* Prefer PowerShell? The [LithnetRMA module](https://github.com/lithnet/resourcemanagement-powershell) is built on this library.
